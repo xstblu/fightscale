@@ -1,0 +1,34 @@
+{
+  "strong": [
+    {
+      "workers": 1,
+      "seconds": 1.9823388180000165,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "throughput": 15133.638976139824
+    },
+    {
+      "workers": 2,
+      "seconds": 1.0713792420000345,
+      "speedup": 1.8502680846227864,
+      "efficiency": 0.9251340423113932,
+      "throughput": 28001.28920175498
+    }
+  ],
+  "weak": [
+    {
+      "workers": 1,
+      "total_matches": 15000,
+      "seconds": 0.9849359769999637,
+      "throughput": 15229.416277074984,
+      "efficiency": 1.0
+    },
+    {
+      "workers": 2,
+      "total_matches": 30000,
+      "seconds": 0.9766978490000611,
+      "throughput": 30715.74287863321,
+      "efficiency": 1.0084346740482093
+    }
+  ]
+}

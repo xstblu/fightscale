@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arwb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- card -->
+  <rect x="8" y="8" width="1184" height="584" rx="22" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+
+  <!-- title -->
+  <text x="44" y="56" font-size="27" font-weight="700" fill="#0f172a">Self-play is a parallel + distributed-data problem</text>
+  <text x="44" y="84" font-size="15" fill="#64748b">One interface — the mock engine, MPI self-play, and Spark pipeline all swap in behind it.</text>
+
+  <!-- ===== (1) GAME CORE: yomi triangle ===== -->
+  <text x="44" y="138" font-size="16" font-weight="700" fill="#1d4ed8">① Game core — yomi triangle</text>
+  <!-- triangle nodes -->
+  <g font-size="14" font-weight="600" text-anchor="middle">
+    <!-- Strike (top) -->
+    <rect x="150" y="162" width="104" height="40" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="202" y="187" fill="#1e3a8a">Strike</text>
+    <!-- Block (bottom-left) -->
+    <rect x="58" y="300" width="104" height="40" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="110" y="325" fill="#1e3a8a">Block</text>
+    <!-- Throw (bottom-right) -->
+    <rect x="244" y="300" width="104" height="40" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="296" y="325" fill="#1e3a8a">Throw</text>
+  </g>
+  <!-- beat arrows (clockwise: Strike->Throw->Block->Strike) -->
+  <g stroke="#64748b" stroke-width="2.2" fill="none">
+    <path d="M236,202 Q320,250 318,298" marker-end="url(#arw)"/>
+    <path d="M250,330 Q203,350 156,330" marker-end="url(#arw)"/>
+    <path d="M94,298 Q86,250 168,204" marker-end="url(#arw)"/>
+  </g>
+  <g font-size="11.5" fill="#94a3b8" font-style="italic" text-anchor="middle">
+    <text x="330" y="258">beats</text>
+    <text x="203" y="368">beats</text>
+    <text x="74" y="258">beats</text>
+  </g>
+  <text x="203" y="406" font-size="12.5" fill="#475569" text-anchor="middle">no dominant move →</text>
+  <text x="203" y="424" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">⅓ : ⅓ : ⅓ mixed strategy</text>
+  <!-- swap tag -->
+  <rect x="78" y="450" width="250" height="30" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="203" y="470" font-size="12" fill="#334155" text-anchor="middle">mock engine → <tspan font-weight="700" fill="#b91c1c">DIAMBRA SF III</tspan></text>
+
+  <!-- arrow to stage 2 -->
+  <path d="M352,250 L402,250" stroke="#2563eb" stroke-width="3" marker-end="url(#arwb)"/>
+
+  <!-- ===== (2) PARALLEL SELF-PLAY: fan-out ===== -->
+  <text x="412" y="138" font-size="16" font-weight="700" fill="#1d4ed8">② Parallel self-play</text>
+  <!-- dispatch -->
+  <rect x="412" y="228" width="96" height="44" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="460" y="248" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">dispatch</text>
+  <text x="460" y="264" font-size="11" fill="#64748b" text-anchor="middle">N workers</text>
+  <!-- workers -->
+  <g font-size="12" text-anchor="middle">
+    <rect x="560" y="170" width="92" height="34" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="606" y="192" fill="#065f46">worker 1</text>
+    <rect x="560" y="214" width="92" height="34" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="606" y="236" fill="#065f46">worker 2</text>
+    <rect x="560" y="258" width="92" height="34" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="606" y="280" fill="#065f46">worker 3</text>
+    <rect x="560" y="302" width="92" height="34" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="606" y="324" fill="#065f46">worker N</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="1.8" fill="none">
+    <path d="M508,243 Q534,188 558,187" marker-end="url(#arw)"/>
+    <path d="M508,247 Q534,231 558,231" marker-end="url(#arw)"/>
+    <path d="M508,253 Q534,275 558,275" marker-end="url(#arw)"/>
+    <path d="M508,257 Q534,318 558,318" marker-end="url(#arw)"/>
+  </g>
+  <!-- logs merge -->
+  <g stroke="#94a3b8" stroke-width="1.8" fill="none">
+    <path d="M652,187 Q690,220 706,247" marker-end="url(#arw)"/>
+    <path d="M652,231 Q680,240 706,250" marker-end="url(#arw)"/>
+    <path d="M652,275 Q680,262 706,254" marker-end="url(#arw)"/>
+    <path d="M652,319 Q690,285 706,257" marker-end="url(#arw)"/>
+  </g>
+  <rect x="708" y="228" width="92" height="44" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="754" y="248" font-size="12.5" font-weight="700" fill="#92400e" text-anchor="middle">logs</text>
+  <text x="754" y="264" font-size="10.5" fill="#b45309" text-anchor="middle">JSONL</text>
+  <!-- swap tag -->
+  <rect x="470" y="450" width="290" height="30" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="615" y="470" font-size="12" fill="#334155" text-anchor="middle">multiprocessing → <tspan font-weight="700" fill="#b91c1c">MPI + OpenMP (Discovery)</tspan></text>
+
+  <!-- arrow to stage 3 -->
+  <path d="M802,250 L846,250" stroke="#2563eb" stroke-width="3" marker-end="url(#arwb)"/>
+
+  <!-- ===== (3) PIPELINE + OUTPUTS ===== -->
+  <text x="856" y="138" font-size="16" font-weight="700" fill="#1d4ed8">③ Distributed pipeline</text>
+  <rect x="856" y="228" width="104" height="44" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="908" y="248" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">aggregate</text>
+  <text x="908" y="264" font-size="10.5" fill="#64748b" text-anchor="middle">group + count</text>
+  <g font-size="12" text-anchor="middle">
+    <rect x="1010" y="196" width="150" height="38" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+    <text x="1085" y="219" fill="#3730a3">action stats (⅓)</text>
+    <rect x="1010" y="266" width="150" height="38" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+    <text x="1085" y="289" fill="#3730a3">opening book</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="1.8" fill="none">
+    <path d="M960,243 Q985,217 1008,215" marker-end="url(#arw)"/>
+    <path d="M960,257 Q985,283 1008,285" marker-end="url(#arw)"/>
+  </g>
+  <rect x="876" y="450" width="268" height="30" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="1010" y="470" font-size="12" fill="#334155" text-anchor="middle">pandas → <tspan font-weight="700" fill="#b91c1c">Spark + Delta (Databricks)</tspan></text>
+
+  <!-- ===== scaling ribbon ===== -->
+  <rect x="44" y="512" width="1112" height="60" rx="14" fill="#0f172a"/>
+  <text x="70" y="548" font-size="15" font-weight="700" fill="#e2e8f0">Scaling study</text>
+  <g font-size="13" font-weight="600" text-anchor="middle" fill="#0f172a">
+    <rect x="214" y="528" width="54" height="28" rx="7" fill="#38bdf8"/><text x="241" y="547">1</text>
+    <rect x="286" y="528" width="54" height="28" rx="7" fill="#38bdf8"/><text x="313" y="547">2</text>
+    <rect x="358" y="528" width="54" height="28" rx="7" fill="#38bdf8"/><text x="385" y="547">4</text>
+    <rect x="430" y="528" width="54" height="28" rx="7" fill="#38bdf8"/><text x="457" y="547">8</text>
+    <rect x="502" y="528" width="54" height="28" rx="7" fill="#38bdf8"/><text x="529" y="547">16</text>
+  </g>
+  <g stroke="#38bdf8" stroke-width="2.4" fill="none">
+    <path d="M268,542 L286,542" marker-end="url(#arwb)" stroke="#7dd3fc"/>
+    <path d="M340,542 L358,542" stroke="#7dd3fc"/>
+    <path d="M412,542 L430,542" stroke="#7dd3fc"/>
+    <path d="M484,542 L502,542" stroke="#7dd3fc"/>
+  </g>
+  <text x="588" y="547" font-size="13" fill="#94a3b8">workers</text>
+  <text x="1138" y="540" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="end">1.85× @ 2 workers · 93% efficiency</text>
+  <text x="1138" y="559" font-size="12" fill="#cbd5e1" text-anchor="end">weak-scaling efficiency ≈ 1.0 (strong + weak scaling)</text>
+</svg>

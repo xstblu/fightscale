@@ -1,0 +1,25 @@
+# data & outputs
+data/
+*.parquet
+*.delta
+_delta_log/
+*.log
+roms/
+*.zip
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# os / editor
+.DS_Store
+.vscode/
+.idea/
+
+# build
+*.o
+*.out
+a.out
