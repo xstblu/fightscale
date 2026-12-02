@@ -25,8 +25,9 @@ self-play loop reads live health / round / score and logs every match.*
 ### Key results
 - **Real Street Fighter II runs end-to-end through the parallel self-play pipeline** — matches generate
   on the actual game, with live health / win signals, one emulator per process (parallelized across cores).
-- Parallel self-play scales cleanly — early mock-engine sample: **1.85× on 2 workers (93% efficiency)**,
-  near-ideal weak scaling; the same study now runs on real SF II across all cores (figure updating).
+- Parallel self-play on real Street Fighter II: **3.0× speedup on 4 cores (75% efficiency)**, then
+  saturating at ~3× on 8 — a textbook heterogeneous-core straggler effect (Apple Silicon's 4 performance
+  + 4 efficiency cores).
 - A fast mock engine (strike/throw/block "yomi" core) converges to the **⅓ : ⅓ : ⅓ mixed-strategy
   equilibrium** — a cheap, deterministic backend for CI and for sanity-checking the pipeline.
 
@@ -49,14 +50,16 @@ core to many cores, on a real commercial fighting game.
 - **Analysis** — **strong & weak scaling** of both stages.
 
 ## Results
-Parallel self-play on real Street Fighter II, scaling across cores (figure regenerated from
-`results/retro_scaling.json`); the sample below is the mock-engine 2-core run while the SF II sweep lands:
+Parallel self-play on **real Street Fighter II**, scaling across cores of an 8-core Apple Silicon laptop
+(regenerated from `results/retro_scaling.json`):
 
 ![scaling study](results/scaling.png)
 
-Strong scaling gives **1.85× on 2 workers (93% efficiency)**; weak scaling holds **efficiency ≈ 1.0** —
-self-play is near-embarrassingly-parallel until the aggregation shuffle becomes the bottleneck, which is
-exactly what the Spark / multi-node version is built to stress.
+Strong scaling reaches **3.0× on 4 workers (75% efficiency)** but **saturates at ~3× on 8** — the 4→8 jump
+adds only the chip's slower *efficiency* cores, so the slowest process (a straggler) caps the speedup. Weak
+scaling tells the same story: efficiency holds at **0.91 on 2 workers** and falls to **0.39 on 8**. This
+load-imbalance / heterogeneous-core effect is exactly what the multi-node **MPI + Spark** version is built
+to study at larger scale, where the aggregation shuffle becomes the next bottleneck.
 
 ## How it works
 | Level | Unit of parallelism | What it owns |
@@ -125,7 +128,7 @@ docs/           proposal, 1-min presentation outline, DIAMBRA setup, overview fi
 ## Scope & limitations
 - The Street Fighter II player is a **random / scripted policy**, not a trained deep net — enough to generate matches at volume and exercise the parallel + data stack; health and round signals are read live to compute win rates.
 - stable-retro is **one emulator per process**, so parallelism is across processes (which matches the MPI model).
-- The scaling figure is being regenerated on real SF II across all cores; the embedded sample is the mock-engine 2-core run.
+- The scaling figure is real Street Fighter II self-play on an 8-core Apple Silicon laptop; the multi-node MPI + Spark sweep on Discovery is the Dec 11 target.
 - The mock engine is a 3-move abstraction kept as a fast, ROM-free backend for CI and for the scaling harness.
 
 ## Tech
