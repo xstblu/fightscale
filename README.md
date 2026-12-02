@@ -1,8 +1,5 @@
 # FightScale — Parallel Self-Play & Scaling for Fighting-Game AI
 
-**CSCI 596 Final Project (Option I — Programming) · Individual · Jinxing Lu**
-
-![USC](https://img.shields.io/badge/USC-CSCI_596_Fall_2026-990000)
 ![game](https://img.shields.io/badge/game-Street_Fighter_II_(real)-7c3aed)
 ![engine](https://img.shields.io/badge/engine-stable--retro-2563eb)
 ![study](https://img.shields.io/badge/study-strong_%2B_weak_scaling-16a34a)
@@ -47,6 +44,15 @@ many cores, on a real commercial fighting game.
 - **Parallel self-play** — many concurrent matches, one emulator per process (`multiprocessing` now → **MPI + OpenMP** on Discovery), generating per-match logs.
 - **Aggregation** — reduce the match logs to action statistics, win rates, and an opening book (local `pandas`).
 - **Analysis** — **strong & weak scaling** of parallel match generation.
+
+## Why Street Fighter II (and what didn't work)
+The first target was **Street Fighter III: 3rd Strike via DIAMBRA Arena**. The engine and the ROM install
+and validate locally (`diambra arena check-roms` passes), but DIAMBRA gates every run behind an account,
+and its registration / license service was unreachable — so not a single match could actually run. Rather
+than block on a third-party service the night before a deadline, I switched to **stable-retro**, which
+drives real Street Fighter II locally with no account and the same Gym interface. The DIAMBRA adapter stays
+in the repo behind that same interface, so SF III / KOF can swap back in once the service is reachable —
+which is the whole point of keeping the backend swappable.
 
 ## Results
 Parallel self-play on **real Street Fighter II**, scaling across cores of an 8-core Apple Silicon laptop

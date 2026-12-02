@@ -1,7 +1,7 @@
 # Project Proposal
 
 **Title:** Parallel Self-Play & Scaling for Fighting-Game AI
-**Course:** CSCI 596 · Option I (Programming) · Individual
+**Type:** Individual project
 
 ## 1. Goal / Motivation
 Self-play training (the AlphaZero lineage) is fundamentally a parallel-computing problem: an agent must
@@ -15,7 +15,7 @@ identify the bottlenecks (startup, load imbalance, hardware heterogeneity) that 
 1. Run parallel self-play on a real fighting game — **Street Fighter II: Special Champion Edition** via stable-retro — with many concurrent emulator instances (one per process), behind a small env interface that also admits a mock engine and a DIAMBRA backend.
 2. Reduce the match logs to statistics, win rates, and an opening book with local pandas aggregation.
 3. Conduct **strong- and weak-scaling studies** of parallel match generation; analyze load imbalance and heterogeneous-core effects.
-4. Scale out to **MPI + OpenMP across nodes** on the USC CARC Discovery cluster.
+4. Scale out to **MPI + OpenMP across nodes** on a multi-node HPC cluster (Discovery).
 
 ## 3. Previous Work
 Self-play training (AlphaZero and successors) and parallel Monte Carlo Tree Search are well established;
