@@ -1,18 +1,18 @@
 # FightScale — Parallel Self-Play & Scaling for Fighting-Game AI
 
-![game](https://img.shields.io/badge/game-Street_Fighter_II_(real)-7c3aed)
+![game](https://img.shields.io/badge/game-Street_Fighter_II-7c3aed)
 ![engine](https://img.shields.io/badge/engine-stable--retro-2563eb)
 ![study](https://img.shields.io/badge/study-strong_%2B_weak_scaling-16a34a)
 ![cluster](https://img.shields.io/badge/cluster-MPI_17.8x_on_32_ranks_(2_nodes)-334155)
 
 > **Training a fighting-game AI by self-play is a parallel-computing problem** — generate a huge number of
 > matches, then aggregate the trajectories. FightScale runs that behind *one interface*, so a fast mock
-> engine, **real Street Fighter II (via stable-retro)**, and a DIAMBRA backend all swap in without touching
+> engine, **Street Fighter II (via stable-retro)**, and a DIAMBRA backend all swap in without touching
 > the parallel self-play, aggregation, or scaling code.
 
 ![Street Fighter II self-play](results/sf2_demo.gif)
 
-*Real Street Fighter II: Special Champion Edition running headless from Python (stable-retro); the
+*Street Fighter II: Special Champion Edition running headless from Python (stable-retro); the
 self-play loop reads live health / round / score and logs every match.*
 
 **[Results](#results)** · **[How it works](#how-it-works)** · **[Experiments](#planned-experiments)** · **[Quick start](#quick-start)** · **[Milestones](#milestones)**
@@ -20,9 +20,9 @@ self-play loop reads live health / round / score and logs every match.*
 ![architecture](docs/overview.svg)
 
 ### Key results
-- **Real Street Fighter II runs end-to-end through the parallel self-play pipeline** — matches generate
+- **Street Fighter II runs end-to-end through the parallel self-play pipeline** — matches generate
   on the actual game, with live health / win signals, one emulator per process (parallelized across cores).
-- Parallel self-play on real SF II: **3.0× speedup on 4 cores (75% efficiency)**, then saturating at ~3×
+- Parallel self-play on SF II: **3.0× speedup on 4 cores (75% efficiency)**, then saturating at ~3×
   on 8 — a heterogeneous-core straggler effect (Apple Silicon's 4 performance + 4 efficiency cores).
 - Distributed with **MPI (`mpi4py`) across 2 Discovery nodes**: near-ideal scaling to **32 ranks — 17.8×
   strong, flat weak scaling, zero load imbalance**. Homogeneous cluster nodes don't saturate like the laptop's P+E cores.
@@ -39,7 +39,7 @@ to cap the speedup. A **fighting game** makes the agent side interesting too: it
 **imperfect-information game with mixed-strategy ("yomi") dynamics** — no dominant action.
 
 **Goal:** build the parallel self-play stack myself and measure how it scales — from one laptop core to
-many cores, on a real commercial fighting game.
+many cores, on a commercial fighting game.
 
 ## 2. Methods
 - **Environment** — **Street Fighter II: Special Champion Edition** through [stable-retro](https://github.com/Farama-Foundation/stable-retro) (Gym/Gymnasium interface, live `health` / `enemy_health` / `matches_won` state), behind one small interface (`src/fightcore/base_env.py`). A mock strike/throw/block engine and a DIAMBRA backend implement the same interface.
@@ -51,13 +51,13 @@ many cores, on a real commercial fighting game.
 The first target was **Street Fighter III: 3rd Strike via DIAMBRA Arena**. The engine and the ROM install
 and validate locally (`diambra arena check-roms` passes), but DIAMBRA gates every run behind an account,
 and its registration / license service was unreachable — so not a single match could actually run. Rather
-than depend on an unreliable third-party service, I switched to **stable-retro**, which drives real Street
+than depend on an unreliable third-party service, I switched to **stable-retro**, which drives Street
 Fighter II locally with no account and the same Gym interface. The DIAMBRA adapter stays
 in the repo behind that same interface, so SF III / KOF can swap back in once the service is reachable —
 which is the whole point of keeping the backend swappable.
 
 ## Results
-Parallel self-play on **real Street Fighter II**, scaling across cores of an 8-core Apple Silicon laptop
+Parallel self-play on **Street Fighter II**, scaling across cores of an 8-core Apple Silicon laptop
 (regenerated from `results/retro_scaling.json`):
 
 ![scaling study](results/scaling.png)
@@ -99,12 +99,12 @@ same model the MPI version uses across ranks. Logs are then reduced to stats, wi
 | Backend swap — mock vs **Street Fighter II** vs DIAMBRA | that the self-play / aggregation / scaling stack is env-agnostic |
 
 ## Quick start
-**Real Street Fighter II** (needs a Genesis *Street Fighter II: Special Champion Edition* ROM you own):
+**Street Fighter II** (needs a Genesis *Street Fighter II: Special Champion Edition* ROM you own):
 ```bash
 python -m venv retro-venv && source retro-venv/bin/activate
 pip install stable-retro imageio
 python -m retro.import /path/to/rom_folder      # validates & imports your ROM
-python scripts/retro_selfplay.py                # self-play on real SF II -> results/retro_logs.jsonl
+python scripts/retro_selfplay.py                # self-play on SF II -> results/retro_logs.jsonl
 RETRO_SCALE_WORKERS=1,2,4,8 python scripts/retro_scaling.py   # strong + weak scaling
 python scripts/retro_record_gif.py              # records results/sf2_demo.gif
 ```
@@ -116,7 +116,7 @@ make scaling     # strong + weak scaling + results/scaling.png
 ```
 
 ## Architecture — one interface, swappable backends
-| Layer | Mock (fast, no ROM) | Real game — **now** | Further swap |
+| Layer | Mock (fast, no ROM) | Street Fighter II — **now** | Further swap |
 |---|---|---|---|
 | Environment | mock `FightEnv` (`src/fightcore/engine.py`) | **Street Fighter II** via stable-retro (`scripts/retro_*.py`) | **DIAMBRA** SF III / KOF (`src/fightcore/diambra_env.py`) |
 | Parallel self-play | `multiprocessing` | `multiprocessing`, 1 emulator/process | **MPI (`mpi4py`)** across nodes — 17.8× on 32 ranks |
@@ -132,7 +132,7 @@ src/agents      self-play policies (random, yomi frequency-reader)
 src/selfplay    single + parallel self-play runners, env/agent factories
 src/pipeline    log aggregation -> stats + opening book
 src/scaling     strong/weak scaling benchmark
-scripts/        retro_selfplay / retro_scaling / retro_record_gif (real SF II),
+scripts/        retro_selfplay / retro_scaling / retro_record_gif (SF II),
                 mpi_scaling + discovery_scaling.slurm (MPI on Discovery),
                 run_demo / run_scaling (mock), diambra_smoke
 docs/           proposal, 1-min presentation outline, DIAMBRA setup, overview figure
@@ -142,7 +142,7 @@ docs/           proposal, 1-min presentation outline, DIAMBRA setup, overview fi
 **Step 1 — mock skeleton.** A strike/throw/block "yomi" engine running the whole loop (self-play →
 aggregation → scaling) as a fast, ROM-free backend; the self-play mix converges to the ⅓ equilibrium.
 
-**Step 2 — real Street Fighter II.** Integrated via stable-retro behind the same interface: self-play
+**Step 2 — Street Fighter II.** Integrated via stable-retro behind the same interface: self-play
 reads live health / round state and logs every match, parallelized one-emulator-per-process, with a
 measured strong & weak scaling study (3.0× on 4 cores, saturating at 8). The DIAMBRA engine and `sfiii3n`
 ROM are also installed and validated (`check-roms` ✔) as a further backend.
@@ -154,7 +154,7 @@ the clean, homogeneous-node counterpart to the laptop's heterogeneous-core satur
 ## Scope & limitations
 - The Street Fighter II player is a **random / scripted policy**, not a trained deep net — enough to generate matches at volume and exercise the parallel stack; health and round signals are read live to compute win rates.
 - stable-retro is **one emulator per process**, so parallelism is across processes (which matches the MPI model).
-- Two scaling studies are included: real SF II on an 8-core Apple Silicon laptop (heterogeneous cores), and MPI self-play on 2 homogeneous Discovery nodes (up to 32 ranks).
+- Two scaling studies are included: SF II on an 8-core Apple Silicon laptop (heterogeneous cores), and MPI self-play on 2 homogeneous Discovery nodes (up to 32 ranks).
 - The mock engine is a 3-move abstraction kept as a fast, ROM-free backend for CI and for the scaling harness.
 
 ## Tech
