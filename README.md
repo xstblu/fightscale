@@ -12,8 +12,9 @@
 
 ![Street Fighter II self-play](results/sf2_demo.gif)
 
-*Street Fighter II: Special Champion Edition driven from Python (stable-retro). For this clip Ryu follows
-a scripted policy with real special-move inputs (Hadouken, Shoryuken, Tatsumaki); the scaling runs use a
+*Street Fighter II: Special Champion Edition driven from Python (stable-retro): Ryu vs M. Bison, both sides
+following a scripted policy with special-move inputs (Hadouken, Shoryuken / Psycho Crusher, Scissor Kick); the
+scaling runs use a
 random policy. The self-play loop reads live health / round / score and logs every match.*
 
 **[Results](#results)** · **[How it works](#how-it-works)** · **[Experiments](#planned-experiments)** · **[Quick start](#quick-start)** · **[What's built](#whats-built)**
@@ -114,7 +115,7 @@ pip install stable-retro imageio
 python -m retro.import /path/to/rom_folder      # validates & imports your ROM
 python scripts/retro_selfplay.py                # self-play on SF II -> results/retro_logs.jsonl
 RETRO_SCALE_WORKERS=1,2,4,8 python scripts/retro_scaling.py   # strong + weak scaling
-python scripts/retro_record_gif.py              # records results/sf2_demo.gif
+python scripts/retro_record_vs_gif.py           # Ryu vs M. Bison demo GIF candidates
 ```
 **Cluster (Slurm + MPI)** — build `mpi4py` against the cluster MPI, then submit:
 ```bash
