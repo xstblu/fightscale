@@ -5,15 +5,15 @@
 ![study](https://img.shields.io/badge/study-strong_%2B_weak_scaling-16a34a)
 ![cluster](https://img.shields.io/badge/cluster-SF_II_29.8x_on_32_MPI_ranks-334155)
 > FightScale is a framework for running fighting-game **self-play** in parallel. In self-play, the game plays
-> against itself over many matches, the same approach used to train **AlphaGo Zero**. Every match is
-> **independent**, so match generation can run in parallel. FightScale runs self-play on **Street Fighter II**
+> against itself over many matches, the same approach used to train **AlphaGo Zero**. Each match is
+> **independent**, so they can run in parallel. FightScale runs self-play on **Street Fighter II**
 > and measures how it scales, from laptop cores to MPI ranks on a cluster.
 
 ![Street Fighter II self-play](results/sf2_demo.gif)
 
 *Street Fighter II: Special Champion Edition driven from Python (stable-retro): Ryu vs M. Bison, both sides
 following a scripted policy with special-move inputs; the scaling runs use a random policy. The self-play
-loop reads live health / round / score and logs every match.*
+loop reads live health / round / score and logs the result of each match.*
 
 ## Laptop: 3.0× on 4 workers, then it levels off
 
@@ -51,8 +51,8 @@ don't communicate until a final reduce, so the workload is close to embarrassing
 
 ## 1. Problem
 Adding workers doesn't make self-play proportionally faster. Self-play (the AlphaZero lineage) plays an
-enormous number of matches and then aggregates every trajectory — so cost is dominated by **parallel
-match generation**, and as workers are added, startup, load imbalance, and hardware heterogeneity begin
+enormous number of matches and then aggregates every trajectory — so most of the cost is **running the
+matches**, and as workers are added, startup, load imbalance, and hardware heterogeneity begin
 to cap the speedup. A **fighting game** makes the agent side interesting too: it is an
 **imperfect-information game with mixed-strategy ("yomi") dynamics** — no dominant action.
 
@@ -63,7 +63,7 @@ many cores, on a commercial fighting game.
 - **Environment** — **Street Fighter II: Special Champion Edition** through [stable-retro](https://github.com/Farama-Foundation/stable-retro) (Gym/Gymnasium interface, live `health` / `enemy_health` / `matches_won` state), behind one small interface (`src/fightcore/base_env.py`). A mock strike/throw/block engine and a DIAMBRA backend implement the same interface.
 - **Parallel self-play** — many concurrent matches, one process per core (`multiprocessing` locally; **MPI (`mpi4py`)** across nodes on Discovery), generating per-match logs.
 - **Aggregation** — reduce the match logs to action statistics, win rates, and an opening book (local `pandas`).
-- **Analysis** — **strong & weak scaling** of parallel match generation.
+- **Analysis** — **strong & weak scaling** of parallel self-play.
 
 ## Why Street Fighter II (and what didn't work)
 The first target was **Street Fighter III: 3rd Strike via DIAMBRA Arena**. The engine and the ROM install
@@ -80,7 +80,7 @@ which is the whole point of keeping the backend swappable.
 | **MPI ranks** — across nodes (`mpi4py`) | a shard of the match workload | its own self-play batch → local logs |
 | **one rank per core** — filling each node | concurrent matches per rank | matches split evenly → zero load imbalance |
 
-stable-retro runs **one emulator per process**, so match generation parallelizes across processes — the
+stable-retro runs **one emulator per process**, so matches run in parallel across processes — the
 same model the MPI version uses across ranks. Logs are then reduced to stats, win rates, and an opening book.
 
 **Why MPI and not hybrid MPI + OpenMP?** The workload is a large number of *independent* matches, so the
@@ -150,7 +150,7 @@ docs/           proposal, DIAMBRA setup, overview figure
 aggregation → scaling) as a fast, ROM-free backend; the self-play mix converges to the ⅓ equilibrium.
 
 **Step 2 — Street Fighter II.** Integrated via stable-retro behind the same interface: self-play
-reads live health / round state and logs every match, parallelized one-emulator-per-process, with a
+reads live health / round state and logs each match, parallelized one-emulator-per-process, with a
 measured strong & weak scaling study (3.0× on 4 cores, saturating at 8). The DIAMBRA engine and `sfiii3n`
 ROM are also installed and validated (`check-roms` ✔) as a further backend.
 
