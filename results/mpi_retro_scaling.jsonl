@@ -1,0 +1,12 @@
+{"game": "SF2", "ranks": 1, "mode": "strong", "total_matches": 128, "total_frames": 76800, "init_s": 0.198, "wall_s": 38.924, "matches_per_s": 3.288, "frames_per_s": 1973.1}
+{"game": "SF2", "ranks": 2, "mode": "strong", "total_matches": 128, "total_frames": 76800, "init_s": 0.528, "wall_s": 19.481, "matches_per_s": 6.57, "frames_per_s": 3942.3}
+{"game": "SF2", "ranks": 4, "mode": "strong", "total_matches": 128, "total_frames": 76800, "init_s": 0.023, "wall_s": 9.867, "matches_per_s": 12.973, "frames_per_s": 7783.7}
+{"game": "SF2", "ranks": 8, "mode": "strong", "total_matches": 128, "total_frames": 76800, "init_s": 0.026, "wall_s": 4.993, "matches_per_s": 25.635, "frames_per_s": 15381.2}
+{"game": "SF2", "ranks": 16, "mode": "strong", "total_matches": 128, "total_frames": 76800, "init_s": 0.032, "wall_s": 2.61, "matches_per_s": 49.046, "frames_per_s": 29427.5}
+{"game": "SF2", "ranks": 32, "mode": "strong", "total_matches": 128, "total_frames": 76800, "init_s": 0.034, "wall_s": 1.304, "matches_per_s": 98.138, "frames_per_s": 58882.9}
+{"game": "SF2", "ranks": 1, "mode": "weak", "total_matches": 4, "total_frames": 2400, "init_s": 0.021, "wall_s": 1.228, "matches_per_s": 3.257, "frames_per_s": 1954.1}
+{"game": "SF2", "ranks": 2, "mode": "weak", "total_matches": 8, "total_frames": 4800, "init_s": 0.02, "wall_s": 1.228, "matches_per_s": 6.516, "frames_per_s": 3909.6}
+{"game": "SF2", "ranks": 4, "mode": "weak", "total_matches": 16, "total_frames": 9600, "init_s": 0.022, "wall_s": 1.231, "matches_per_s": 12.994, "frames_per_s": 7796.6}
+{"game": "SF2", "ranks": 8, "mode": "weak", "total_matches": 32, "total_frames": 19200, "init_s": 0.024, "wall_s": 1.247, "matches_per_s": 25.658, "frames_per_s": 15394.8}
+{"game": "SF2", "ranks": 16, "mode": "weak", "total_matches": 64, "total_frames": 38400, "init_s": 0.03, "wall_s": 1.303, "matches_per_s": 49.123, "frames_per_s": 29473.7}
+{"game": "SF2", "ranks": 32, "mode": "weak", "total_matches": 128, "total_frames": 76800, "init_s": 0.033, "wall_s": 1.296, "matches_per_s": 98.75, "frames_per_s": 59250.2}
