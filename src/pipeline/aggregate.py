@@ -1,7 +1,6 @@
 """
-Aggregate self-play logs into match statistics and an 'opening book'.
-Pandas here = local placeholder for the Spark + Delta pipeline on Databricks.
-The Spark version will read the same JSONL and produce the same tables.
+Aggregate self-play logs (JSONL) into match statistics and an 'opening book'
+with local pandas: action frequencies, per-opening win rates, and a summary.
 """
 from __future__ import annotations
 import glob, json
