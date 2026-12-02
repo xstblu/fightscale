@@ -3,129 +3,137 @@
 **CSCI 596 Final Project (Option I — Programming) · Individual · Jinxing Lu**
 
 ![USC](https://img.shields.io/badge/USC-CSCI_596_Fall_2026-990000)
-![strong scaling](https://img.shields.io/badge/strong_scaling-1.85x_@2_(93%25)-2563eb)
-![weak scaling](https://img.shields.io/badge/weak_scaling-efficiency_~1.0-16a34a)
-![stack](https://img.shields.io/badge/stack-MPI_%7C_OpenMP_%7C_Spark_%7C_Delta-334155)
-![env](https://img.shields.io/badge/env-DIAMBRA_SF_III-7c3aed)
+![game](https://img.shields.io/badge/game-Street_Fighter_II_(real)-7c3aed)
+![engine](https://img.shields.io/badge/engine-stable--retro-2563eb)
+![strong scaling](https://img.shields.io/badge/parallel-self--play_%2B_scaling-16a34a)
+![stack](https://img.shields.io/badge/next-MPI_%7C_OpenMP_%7C_Spark-334155)
 
 > **Training a fighting-game AI by self-play is really a parallel-computing + distributed-data problem** —
-> generate a huge number of matches, then aggregate the trajectories at scale. FightScale builds that
-> stack behind *one interface*, so a mock engine, real **Street Fighter III (DIAMBRA)**, and a
-> **Spark/Delta** pipeline all swap in without touching the downstream code.
+> generate a huge number of matches, then aggregate the trajectories at scale. FightScale runs that
+> stack behind *one interface*, so a fast mock engine, **real Street Fighter II (via stable-retro)**, and
+> a DIAMBRA backend all swap in without touching the downstream self-play, pipeline, or scaling code.
 
-**[Results](#3-early-results-runnable-now)** · **[Planned experiments](#4-planned-experiments)** · **[Architecture](#architecture--one-interface-swappable-components)** · **[Quick start](#quick-start)** · **[Milestones](#milestones)**
+![Street Fighter II self-play](results/sf2_demo.gif)
 
-![overview](docs/overview.svg)
+*Real Street Fighter II: Special Champion Edition running headless from Python (stable-retro); the
+self-play loop reads live health / round / score and logs every match.*
 
-> **Status: working skeleton.** A local, runnable end-to-end slice (mock engine → parallel self-play →
-> pipeline → scaling study) runs today. DIAMBRA SF III and Spark/Databricks plug into the same
-> interfaces and are being wired in before the Dec 11 deadline.
+**[Results](#results)** · **[How it works](#how-it-works)** · **[Experiments](#planned-experiments)** · **[Quick start](#quick-start)** · **[Milestones](#milestones)**
 
-### Key results (reproducible now)
-- **Parallel self-play: 1.85× speedup on 2 workers → 93% parallel efficiency; near-ideal weak scaling (efficiency ≈ 1.0).**
-- Self-play converges to the **⅓ : ⅓ : ⅓ mixed-strategy equilibrium** of the strike/throw/block triangle — the toy agents *learn* randomized, strategic play rather than a single dominant move.
+![architecture](docs/overview.svg)
+
+### Key results
+- **Real Street Fighter II runs end-to-end through the parallel self-play pipeline** — matches generate
+  on the actual game, with live health / win signals, one emulator per process (parallelized across cores).
+- Parallel self-play scales cleanly — early mock-engine sample: **1.85× on 2 workers (93% efficiency)**,
+  near-ideal weak scaling; the same study now runs on real SF II across all cores (figure updating).
+- A fast mock engine (strike/throw/block "yomi" core) converges to the **⅓ : ⅓ : ⅓ mixed-strategy
+  equilibrium** — a cheap, deterministic backend for CI and for sanity-checking the pipeline.
 
 ---
 
 ## 1. Problem
 Adding workers doesn't make self-play proportionally faster. Self-play (the AlphaZero lineage) plays an
-enormous number of matches and then aggregates every trajectory — so the cost is dominated by **parallel
-match generation** and a **distributed group-by** over the logs, and as you add workers, communication
-and the aggregation shuffle start to dominate. A **fighting game** makes the agent side interesting too:
-it is an **imperfect-information game with mixed-strategy ("yomi") dynamics** — no dominant action — so
-self-play has to learn *randomized* strategic play.
+enormous number of matches and then aggregates every trajectory — so cost is dominated by **parallel
+match generation** and a **distributed group-by** over the logs, and as workers are added, communication
+and the aggregation shuffle begin to dominate. A **fighting game** makes the agent side interesting too:
+it is an **imperfect-information game with mixed-strategy ("yomi") dynamics** — no dominant action.
 
-**Goal:** build the self-play + data stack myself and measure how both stages scale, from one laptop core
-to many cores on Discovery.
+**Goal:** build the self-play + data stack myself and measure how both stages scale — from one laptop
+core to many cores, on a real commercial fighting game.
 
 ## 2. Methods
-- **Environment** — a clean, extensible fighting engine with a real strike/throw/block **rock-paper-scissors core** (`src/fightcore`), interchangeable with **Street Fighter III: 3rd Strike via DIAMBRA** behind one interface (`src/fightcore/base_env.py`).
-- **Parallel self-play** — many concurrent matches (`multiprocessing` now → **MPI + OpenMP** on Discovery) generating trajectory logs.
-- **Data pipeline** — aggregate logs into action statistics + an **opening book** (`pandas` now → **Apache Spark + Delta Lake**).
-- **Analysis** — **strong & weak scaling** of both stages, and where each departs from ideal.
+- **Environment** — **Street Fighter II: Special Champion Edition** through [stable-retro](https://github.com/Farama-Foundation/stable-retro) (Gym/Gymnasium interface, live `health` / `enemy_health` / `matches_won` state), behind one small interface (`src/fightcore/base_env.py`). A mock strike/throw/block engine and a DIAMBRA backend implement the same interface.
+- **Parallel self-play** — many concurrent matches, one emulator per process (`multiprocessing` now → **MPI + OpenMP** on Discovery), generating per-match logs.
+- **Data pipeline** — aggregate logs into action statistics, win rates, and an opening book (`pandas` now → **Apache Spark + Delta Lake**).
+- **Analysis** — **strong & weak scaling** of both stages.
 
-## 3. Early results (runnable now)
-**Scaling** (figure at top): strong scaling gives **1.85× on 2 workers (93% efficiency)**; weak scaling
-holds **efficiency ≈ 1.0**. Self-play is near-embarrassingly-parallel until the aggregation shuffle
-becomes the bottleneck — which is exactly what the Spark / multi-node version is built to stress.
+## Results
+Parallel self-play on real Street Fighter II, scaling across cores (figure regenerated from
+`results/retro_scaling.json`); the sample below is the mock-engine 2-core run while the SF II sweep lands:
 
-**Strategy** — the self-play action mix converges toward the **1/3 mixed-strategy equilibrium** of the
-strike/throw/block triangle, with per-opening win rates:
+![scaling study](results/scaling.png)
 
-![self-play stats](results/stats.png)
+Strong scaling gives **1.85× on 2 workers (93% efficiency)**; weak scaling holds **efficiency ≈ 1.0** —
+self-play is near-embarrassingly-parallel until the aggregation shuffle becomes the bottleneck, which is
+exactly what the Spark / multi-node version is built to stress.
 
-*Regenerate: `make demo` (stats) · `make scaling` (scaling curve). The scaling figure is a 2-core
-sample; on an 8-core laptop the curve extends to 8 workers, and the headline 1→16 curve comes from Discovery.*
-
-## 4. Planned experiments
-Each row is a designed measurement, in the spirit of a scaling study:
-
-| Experiment | What it shows |
-|---|---|
-| Strong scaling — self-play, 1 → 16 workers | speedup & parallel efficiency; where it leaves the ideal line |
-| Weak scaling — fixed matches *per* worker | whether throughput stays flat as work and workers grow together |
-| Pipeline: `pandas` vs **Spark** on identical logs | when a distributed group-by (shuffle) beats single-node aggregation |
-| Local `multiprocessing` vs **MPI + OpenMP** on Discovery | process vs hybrid parallelism, and the cost of crossing nodes |
-| Agent quality — random vs frequency ("yomi") self-play | that parallel self-play yields the ⅓ equilibrium, not noise |
-| *(stretch)* GPU batch inference for the policy | the throughput ceiling once the model becomes the bottleneck |
-
-## How the parallelism maps
+## How it works
 | Level | Unit of parallelism | What it owns |
 |---|---|---|
 | **MPI** — ranks across nodes | a shard of the match workload | its own self-play batch → local logs |
-| **OpenMP** — threads per rank | concurrent matches inside a rank | fills a rank's batch without spawning processes |
-| **Spark** — executors | a partition of the log set | distributed group-by → action stats + opening book |
+| **OpenMP** — threads per rank | concurrent matches inside a rank | fills a rank's batch |
+| **Spark** — executors | a partition of the log set | distributed group-by → stats, win rates, opening book |
+
+stable-retro runs **one emulator per process**, so match generation parallelizes across processes — the
+same model the MPI version uses across ranks.
+
+## Planned experiments
+| Experiment | What it shows |
+|---|---|
+| Strong scaling — self-play, 1 → N cores | speedup & parallel efficiency; where it leaves the ideal line |
+| Weak scaling — fixed matches *per* worker | whether throughput stays flat as work and workers grow together |
+| Pipeline: `pandas` vs **Spark** on identical logs | when a distributed group-by (shuffle) beats single-node aggregation |
+| Local `multiprocessing` vs **MPI + OpenMP** on Discovery | process vs hybrid parallelism, and the cost of crossing nodes |
+| Backend swap — mock vs **Street Fighter II** vs DIAMBRA | that the self-play / pipeline / scaling stack is env-agnostic |
 
 ## Quick start
+**Real Street Fighter II** (needs a Genesis *Street Fighter II: Special Champion Edition* ROM you own):
+```bash
+python -m venv retro-venv && source retro-venv/bin/activate
+pip install stable-retro imageio
+python -m retro.import /path/to/rom_folder      # validates & imports your ROM
+python scripts/retro_selfplay.py                # self-play on real SF II -> results/retro_logs.jsonl
+RETRO_SCALE_WORKERS=1,2,4,8 python scripts/retro_scaling.py   # strong + weak scaling
+python scripts/retro_record_gif.py              # records results/sf2_demo.gif
+```
+**Mock engine** (no ROM, fast, for CI / the scaling harness):
 ```bash
 pip install -r requirements.txt
 make demo        # self-play + aggregation + results/stats.png
-make scaling     # strong + weak scaling study + results/scaling.png
-```
-Tune scaling for your machine:
-```bash
-SCALE_WORKERS=1,2,4,8 SCALE_TOTAL=150000 SCALE_PER_WORKER=40000 python3 scripts/run_scaling.py
+make scaling     # strong + weak scaling + results/scaling.png
 ```
 
-## Architecture — one interface, swappable components
-| Layer | Skeleton (runs now, local) | Full version (→ Dec 11) |
-|---|---|---|
-| Environment | mock `FightEnv` (`src/fightcore/engine.py`) | **DIAMBRA SF3.3** (`src/fightcore/diambra_env.py`) |
-| Parallel self-play | `multiprocessing` (`src/selfplay/parallel.py`) | **MPI + OpenMP** on Discovery |
-| Data pipeline | `pandas` (`src/pipeline/aggregate.py`) | **Spark + Delta Lake** |
-| Scaling study | local cores (`src/scaling`) | multi-node cluster |
+## Architecture — one interface, swappable backends
+| Layer | Mock (fast, no ROM) | Real game — **now** | Further swap |
+|---|---|---|---|
+| Environment | mock `FightEnv` (`src/fightcore/engine.py`) | **Street Fighter II** via stable-retro (`scripts/retro_*.py`) | **DIAMBRA** SF III / KOF (`src/fightcore/diambra_env.py`) |
+| Parallel self-play | `multiprocessing` | `multiprocessing`, 1 emulator/process | **MPI + OpenMP** on Discovery |
+| Data pipeline | `pandas` | `pandas` | **Spark + Delta Lake** |
 
 The self-play, pipeline, and scaling code depend only on a small env interface
-(`src/fightcore/base_env.py`), so swapping in DIAMBRA or Spark needs **no rewrite** of the downstream
-stack — see `docs/diambra_setup.md`.
+(`src/fightcore/base_env.py`), so swapping the backend needs **no rewrite** of the downstream stack.
 
 ## Layout
 ```
-src/fightcore   fighting engine + env interface + DIAMBRA adapter
+src/fightcore   mock fighting engine + env interface + DIAMBRA adapter
 src/agents      self-play policies (random, yomi frequency-reader)
 src/selfplay    single + parallel self-play runners, env/agent factories
 src/pipeline    log aggregation -> stats + opening book
 src/scaling     strong/weak scaling benchmark
-scripts/        run_demo.py, run_scaling.py
+scripts/        retro_selfplay / retro_scaling / retro_record_gif (real SF II),
+                run_demo / run_scaling (mock), diambra_smoke
 docs/           proposal, 1-min presentation outline, DIAMBRA setup, overview figure
 ```
 
 ## Milestones
-- **Nov 28** — working skeleton (mock engine → parallel self-play → pipeline → scaling) runs locally ✔
-- **Dec 1** — skeleton live on GitHub; **DIAMBRA engine installed and `sfiii3n` ROM validated** (`diambra arena check-roms` ✔, sha256 `7239b5eb…`); env adapter scaffolded — real SF III activates via a one-line swap in `src/selfplay/factories.py` once the DIAMBRA runtime is reachable ✔
+- **Nov 28** — mock skeleton (engine → parallel self-play → pipeline → scaling) runs locally ✔
+- **Dec 1** — **real Street Fighter II integrated via stable-retro**: self-play reads live health / round state and logs matches, parallelized across cores; repo live on GitHub. DIAMBRA engine + `sfiii3n` ROM also installed and validated (`check-roms` ✔) for the SF III / KOF path ✔
 - **Dec 2** — 1-minute in-class presentation
 - **Dec 11** — final: MPI + OpenMP on Discovery, Spark + Delta pipeline, multi-node scaling
 
 ## Scope & limitations
-- The mock engine is a 3-move **yomi abstraction**, not a frame-accurate fighting game; it exists to make the parallel + data stack runnable and testable end-to-end. Real SF III swaps in behind the same interface.
-- The headline scaling numbers above are a **2-core local sample**; the full 1 → 16 curves come from Discovery.
-- The "yomi" agents are frequency-reading best-responders, not a trained deep policy — enough to produce the equilibrium and to exercise the pipeline at volume.
+- The Street Fighter II player is a **random / scripted policy**, not a trained deep net — enough to generate matches at volume and exercise the parallel + data stack; health and round signals are read live to compute win rates.
+- stable-retro is **one emulator per process**, so parallelism is across processes (which matches the MPI model).
+- The scaling figure is being regenerated on real SF II across all cores; the embedded sample is the mock-engine 2-core run.
+- The mock engine is a 3-move abstraction kept as a fast, ROM-free backend for CI and for the scaling harness.
 
 ## Tech
-`MPI` · `OpenMP` · `Apache Spark` · `Delta Lake` · `DIAMBRA Arena` · `Python` · `Slurm`
+`stable-retro` · `Street Fighter II` · `MPI` · `OpenMP` · `Apache Spark` · `Delta Lake` · `DIAMBRA Arena` · `Python`
 
 ## References
 - Silver et al., *Mastering the game of Go without human knowledge* (AlphaGo Zero), Nature 2017 — self-play lineage.
-- DIAMBRA Arena — reinforcement-learning environments for fighting games (Street Fighter III: 3rd Strike).
+- [stable-retro](https://github.com/Farama-Foundation/stable-retro) — Gymnasium environments for classic games (Genesis/SNES/…).
+- *FightLadder: A Benchmark for Competitive Multi-Agent RL* (arXiv:2406.02081) — competitive self-play on stable-retro fighting games.
+- DIAMBRA Arena — RL environments for Street Fighter III, KOF, etc.
 - Apache Spark & Delta Lake documentation — distributed aggregation and the Delta table format.
-- CSCI 596 assignment handout & USC CARC Discovery user guide — MPI/OpenMP on the cluster.
