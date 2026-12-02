@@ -49,8 +49,8 @@ many cores, on a real commercial fighting game.
 The first target was **Street Fighter III: 3rd Strike via DIAMBRA Arena**. The engine and the ROM install
 and validate locally (`diambra arena check-roms` passes), but DIAMBRA gates every run behind an account,
 and its registration / license service was unreachable — so not a single match could actually run. Rather
-than block on a third-party service the night before a deadline, I switched to **stable-retro**, which
-drives real Street Fighter II locally with no account and the same Gym interface. The DIAMBRA adapter stays
+than depend on an unreliable third-party service, I switched to **stable-retro**, which drives real Street
+Fighter II locally with no account and the same Gym interface. The DIAMBRA adapter stays
 in the repo behind that same interface, so SF III / KOF can swap back in once the service is reachable —
 which is the whole point of keeping the backend swappable.
 
