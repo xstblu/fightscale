@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "game": "StreetFighterIISpecialChampionEdition-Genesis-v0",
+    "per_worker": 4,
+    "max_steps": 150,
+    "frameskip": 4,
+    "total_strong": 32
+  },
+  "strong": [
+    {
+      "workers": 1,
+      "matches": 32,
+      "frames": 19200,
+      "wall_s": 29.492,
+      "matches_per_s": 1.085,
+      "frames_per_s": 651.0,
+      "speedup": 1.0,
+      "efficiency": 1.0
+    },
+    {
+      "workers": 2,
+      "matches": 32,
+      "frames": 19200,
+      "wall_s": 16.452,
+      "matches_per_s": 1.945,
+      "frames_per_s": 1167.0,
+      "speedup": 1.793,
+      "efficiency": 0.896
+    },
+    {
+      "workers": 4,
+      "matches": 32,
+      "frames": 19200,
+      "wall_s": 9.844,
+      "matches_per_s": 3.251,
+      "frames_per_s": 1950.3,
+      "speedup": 2.996,
+      "efficiency": 0.749
+    },
+    {
+      "workers": 8,
+      "matches": 32,
+      "frames": 19200,
+      "wall_s": 9.998,
+      "matches_per_s": 3.201,
+      "frames_per_s": 1920.4,
+      "speedup": 2.95,
+      "efficiency": 0.369
+    }
+  ],
+  "weak": [
+    {
+      "workers": 1,
+      "matches": 4,
+      "frames": 2400,
+      "wall_s": 4.216,
+      "matches_per_s": 0.949,
+      "frames_per_s": 569.3,
+      "efficiency": 1.0
+    },
+    {
+      "workers": 2,
+      "matches": 8,
+      "frames": 4800,
+      "wall_s": 4.614,
+      "matches_per_s": 1.734,
+      "frames_per_s": 1040.4,
+      "efficiency": 0.914
+    },
+    {
+      "workers": 4,
+      "matches": 16,
+      "frames": 9600,
+      "wall_s": 6.252,
+      "matches_per_s": 2.559,
+      "frames_per_s": 1535.6,
+      "efficiency": 0.674
+    },
+    {
+      "workers": 8,
+      "matches": 32,
+      "frames": 19200,
+      "wall_s": 10.765,
+      "matches_per_s": 2.973,
+      "frames_per_s": 1783.5,
+      "efficiency": 0.392
+    }
+  ]
+}

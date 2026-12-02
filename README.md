@@ -112,7 +112,7 @@ docs/           proposal, 1-min presentation outline, DIAMBRA setup, overview fi
 
 ## Milestones
 - **Nov 28** — working skeleton (mock engine → parallel self-play → pipeline → scaling) runs locally ✔
-- **Dec 1** — wire in real SF III via DIAMBRA behind the same interface
+- **Dec 1** — skeleton live on GitHub; **DIAMBRA engine installed and `sfiii3n` ROM validated** (`diambra arena check-roms` ✔, sha256 `7239b5eb…`); env adapter scaffolded — real SF III activates via a one-line swap in `src/selfplay/factories.py` once the DIAMBRA runtime is reachable ✔
 - **Dec 2** — 1-minute in-class presentation
 - **Dec 11** — final: MPI + OpenMP on Discovery, Spark + Delta pipeline, multi-node scaling
 
