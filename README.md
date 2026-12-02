@@ -12,8 +12,9 @@
 
 ![Street Fighter II self-play](results/sf2_demo.gif)
 
-*Street Fighter II: Special Champion Edition running headless from Python (stable-retro); the
-self-play loop reads live health / round / score and logs every match.*
+*Street Fighter II: Special Champion Edition driven from Python (stable-retro). For this clip Ryu follows
+a scripted policy with real special-move inputs (Hadouken, Shoryuken, Tatsumaki); the scaling runs use a
+random policy. The self-play loop reads live health / round / score and logs every match.*
 
 **[Results](#results)** · **[How it works](#how-it-works)** · **[Experiments](#planned-experiments)** · **[Quick start](#quick-start)** · **[What's built](#whats-built)**
 
