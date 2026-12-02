@@ -4,7 +4,7 @@
 **Type:** Individual project
 
 ## 1. Goal / Motivation
-Self-play training (the AlphaZero lineage) is fundamentally a parallel-computing problem: an agent must
+Self-play training (the AlphaZero lineage) is dominated by match generation: an agent must
 play enormous numbers of matches, and the resulting trajectories must be aggregated and analyzed. A
 fighting game is an imperfect-information game with mixed-strategy ("yomi") dynamics — there is no single
 dominant action, so self-play must discover strategic, randomized play rather than a deterministic
