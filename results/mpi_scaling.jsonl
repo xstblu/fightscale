@@ -1,0 +1,12 @@
+{"ranks": 1, "mode": "strong", "total_matches": 1000000, "total_turns": 15691862, "wall_s": 51.3564, "matches_per_s": 19471.77, "turns_per_s": 305548.4, "imbalance": 0}
+{"ranks": 2, "mode": "strong", "total_matches": 1000000, "total_turns": 15693485, "wall_s": 37.0452, "matches_per_s": 26994.04, "turns_per_s": 423630.6, "imbalance": 0}
+{"ranks": 4, "mode": "strong", "total_matches": 1000000, "total_turns": 15692705, "wall_s": 18.8388, "matches_per_s": 53082.06, "turns_per_s": 833001.1, "imbalance": 0}
+{"ranks": 8, "mode": "strong", "total_matches": 1000000, "total_turns": 15689869, "wall_s": 9.7345, "matches_per_s": 102727.3, "turns_per_s": 1611777.9, "imbalance": 0}
+{"ranks": 16, "mode": "strong", "total_matches": 1000000, "total_turns": 15688622, "wall_s": 4.8407, "matches_per_s": 206582.13, "turns_per_s": 3240989.0, "imbalance": 0}
+{"ranks": 32, "mode": "strong", "total_matches": 1000000, "total_turns": 15689797, "wall_s": 2.8858, "matches_per_s": 346529.85, "turns_per_s": 5436983.1, "imbalance": 0}
+{"ranks": 1, "mode": "weak", "total_matches": 100000, "total_turns": 1570031, "wall_s": 5.3233, "matches_per_s": 18785.36, "turns_per_s": 294936.0, "imbalance": 0}
+{"ranks": 2, "mode": "weak", "total_matches": 200000, "total_turns": 3139559, "wall_s": 8.1344, "matches_per_s": 24586.97, "turns_per_s": 385961.3, "imbalance": 0}
+{"ranks": 4, "mode": "weak", "total_matches": 400000, "total_turns": 6276701, "wall_s": 8.1493, "matches_per_s": 49084.13, "turns_per_s": 770216.0, "imbalance": 0}
+{"ranks": 8, "mode": "weak", "total_matches": 800000, "total_turns": 12553337, "wall_s": 8.0591, "matches_per_s": 99266.99, "turns_per_s": 1557665.0, "imbalance": 0}
+{"ranks": 16, "mode": "weak", "total_matches": 1600000, "total_turns": 25107003, "wall_s": 7.8433, "matches_per_s": 203994.55, "turns_per_s": 3201057.4, "imbalance": 0}
+{"ranks": 32, "mode": "weak", "total_matches": 3200000, "total_turns": 50215926, "wall_s": 7.9005, "matches_per_s": 405035.55, "turns_per_s": 6356010.9, "imbalance": 0}

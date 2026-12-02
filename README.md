@@ -3,7 +3,7 @@
 ![game](https://img.shields.io/badge/game-Street_Fighter_II_(real)-7c3aed)
 ![engine](https://img.shields.io/badge/engine-stable--retro-2563eb)
 ![study](https://img.shields.io/badge/study-strong_%2B_weak_scaling-16a34a)
-![next](https://img.shields.io/badge/next-MPI_%2B_OpenMP_on_Discovery-334155)
+![cluster](https://img.shields.io/badge/cluster-MPI_17.8x_on_32_ranks_(2_nodes)-334155)
 
 > **Training a fighting-game AI by self-play is a parallel-computing problem** — generate a huge number of
 > matches, then aggregate the trajectories. FightScale runs that behind *one interface*, so a fast mock
@@ -24,6 +24,8 @@ self-play loop reads live health / round / score and logs every match.*
   on the actual game, with live health / win signals, one emulator per process (parallelized across cores).
 - Parallel self-play on real SF II: **3.0× speedup on 4 cores (75% efficiency)**, then saturating at ~3×
   on 8 — a heterogeneous-core straggler effect (Apple Silicon's 4 performance + 4 efficiency cores).
+- Distributed with **MPI (`mpi4py`) across 2 Discovery nodes**: near-ideal scaling to **32 ranks — 17.8×
+  strong, flat weak scaling, zero load imbalance**. Homogeneous cluster nodes don't saturate like the laptop's P+E cores.
 - A fast mock engine (strike/throw/block "yomi" core) converges to the **⅓ : ⅓ : ⅓ mixed-strategy
   equilibrium** — a cheap, deterministic backend for CI and for sanity-checking the pipeline.
 
@@ -41,7 +43,7 @@ many cores, on a real commercial fighting game.
 
 ## 2. Methods
 - **Environment** — **Street Fighter II: Special Champion Edition** through [stable-retro](https://github.com/Farama-Foundation/stable-retro) (Gym/Gymnasium interface, live `health` / `enemy_health` / `matches_won` state), behind one small interface (`src/fightcore/base_env.py`). A mock strike/throw/block engine and a DIAMBRA backend implement the same interface.
-- **Parallel self-play** — many concurrent matches, one emulator per process (`multiprocessing` now → **MPI + OpenMP** on Discovery), generating per-match logs.
+- **Parallel self-play** — many concurrent matches, one process per core (`multiprocessing` locally; **MPI (`mpi4py`)** across nodes on Discovery), generating per-match logs.
 - **Aggregation** — reduce the match logs to action statistics, win rates, and an opening book (local `pandas`).
 - **Analysis** — **strong & weak scaling** of parallel match generation.
 
@@ -63,14 +65,26 @@ Parallel self-play on **real Street Fighter II**, scaling across cores of an 8-c
 Strong scaling reaches **3.0× on 4 workers (75% efficiency)** but **saturates at ~3× on 8** — the 4→8 jump
 adds only the chip's slower *efficiency* cores, so the slowest process (a straggler) caps the speedup. Weak
 scaling tells the same story: efficiency holds at **0.91 on 2 workers** and falls to **0.39 on 8**. This
-load-imbalance / heterogeneous-core effect is exactly what the multi-node **MPI + OpenMP** version is built
-to study at larger scale, across homogeneous Discovery nodes.
+load-imbalance / heterogeneous-core effect is what the multi-node MPI version (next) resolves — on
+homogeneous cluster nodes the same code scales cleanly.
+
+## Multi-node scaling (Discovery / MPI)
+The same self-play, distributed with **MPI (`mpi4py`)** across cluster nodes (run via Slurm). On 2
+homogeneous Discovery nodes it scales near-ideally to 32 ranks — **17.8× strong-scaling speedup**, a **flat
+~8 s weak-scaling wall time from 2 to 32 ranks**, and **zero load imbalance**:
+
+![MPI scaling on Discovery](results/mpi_scaling.png)
+
+The sub-ideal strong efficiency (~0.66) is mostly **single-core turbo** inflating the 1-rank baseline —
+per-rank throughput is flat from 2 to 16 ranks, with a mild dip only when both nodes are fully packed at 32.
+This is the clean counterpart to the laptop's heterogeneous-core saturation above: **same self-play code,
+homogeneous nodes → scaling that doesn't flatten out.** Reproduce: `sbatch scripts/discovery_scaling.slurm`.
 
 ## How it works
 | Level | Unit of parallelism | What it owns |
 |---|---|---|
-| **MPI** — ranks across nodes | a shard of the match workload | its own self-play batch → local logs |
-| **OpenMP** — threads per rank | concurrent matches inside a rank | fills a rank's batch |
+| **MPI ranks** — across nodes (`mpi4py`) | a shard of the match workload | its own self-play batch → local logs |
+| **one rank per core** — filling each node | concurrent matches per rank | matches split evenly → zero load imbalance |
 
 stable-retro runs **one emulator per process**, so match generation parallelizes across processes — the
 same model the MPI version uses across ranks. Logs are then reduced to stats, win rates, and an opening book.
@@ -81,7 +95,7 @@ same model the MPI version uses across ranks. Logs are then reduced to stats, wi
 | Strong scaling — self-play, 1 → N cores | speedup & parallel efficiency; where it leaves the ideal line |
 | Weak scaling — fixed matches *per* worker | whether throughput stays flat as work and workers grow together |
 | Load imbalance — performance vs efficiency cores | why speedup saturates at 8 on heterogeneous Apple Silicon |
-| Local `multiprocessing` vs **MPI + OpenMP** on Discovery | process vs hybrid parallelism, and the cost of crossing nodes |
+| Local `multiprocessing` vs **MPI** on Discovery | laptop (heterogeneous cores) vs homogeneous cluster — **done: 17.8× on 32 ranks, 2 nodes** |
 | Backend swap — mock vs **Street Fighter II** vs DIAMBRA | that the self-play / aggregation / scaling stack is env-agnostic |
 
 ## Quick start
@@ -105,7 +119,7 @@ make scaling     # strong + weak scaling + results/scaling.png
 | Layer | Mock (fast, no ROM) | Real game — **now** | Further swap |
 |---|---|---|---|
 | Environment | mock `FightEnv` (`src/fightcore/engine.py`) | **Street Fighter II** via stable-retro (`scripts/retro_*.py`) | **DIAMBRA** SF III / KOF (`src/fightcore/diambra_env.py`) |
-| Parallel self-play | `multiprocessing` | `multiprocessing`, 1 emulator/process | **MPI + OpenMP** on Discovery |
+| Parallel self-play | `multiprocessing` | `multiprocessing`, 1 emulator/process | **MPI (`mpi4py`)** across nodes — 17.8× on 32 ranks |
 | Aggregation | `pandas` | `pandas` | same tables, fed by multi-node runs |
 
 The self-play, aggregation, and scaling code depend only on a small env interface
@@ -119,6 +133,7 @@ src/selfplay    single + parallel self-play runners, env/agent factories
 src/pipeline    log aggregation -> stats + opening book
 src/scaling     strong/weak scaling benchmark
 scripts/        retro_selfplay / retro_scaling / retro_record_gif (real SF II),
+                mpi_scaling + discovery_scaling.slurm (MPI on Discovery),
                 run_demo / run_scaling (mock), diambra_smoke
 docs/           proposal, 1-min presentation outline, DIAMBRA setup, overview figure
 ```
@@ -132,17 +147,18 @@ reads live health / round state and logs every match, parallelized one-emulator-
 measured strong & weak scaling study (3.0× on 4 cores, saturating at 8). The DIAMBRA engine and `sfiii3n`
 ROM are also installed and validated (`check-roms` ✔) as a further backend.
 
-**Step 3 — next.** MPI + OpenMP multi-node self-play on Discovery, and a larger scaling sweep across
-homogeneous cluster nodes.
+**Step 3 — multi-node scaling on Discovery.** The self-play runs under **MPI (`mpi4py`)** across 2 cluster
+nodes via Slurm, scaling near-ideally to 32 ranks (17.8× strong, flat weak scaling, zero load imbalance) —
+the clean, homogeneous-node counterpart to the laptop's heterogeneous-core saturation.
 
 ## Scope & limitations
 - The Street Fighter II player is a **random / scripted policy**, not a trained deep net — enough to generate matches at volume and exercise the parallel stack; health and round signals are read live to compute win rates.
 - stable-retro is **one emulator per process**, so parallelism is across processes (which matches the MPI model).
-- The scaling figure is real Street Fighter II self-play on an 8-core Apple Silicon laptop; the multi-node MPI + OpenMP sweep on Discovery is the Dec 11 target.
+- Two scaling studies are included: real SF II on an 8-core Apple Silicon laptop (heterogeneous cores), and MPI self-play on 2 homogeneous Discovery nodes (up to 32 ranks).
 - The mock engine is a 3-move abstraction kept as a fast, ROM-free backend for CI and for the scaling harness.
 
 ## Tech
-`Python` · `stable-retro` · `Street Fighter II (Genesis)` · `Gymnasium` · `multiprocessing` · `pandas` · `matplotlib`
+`Python` · `stable-retro` · `Street Fighter II (Genesis)` · `Gymnasium` · `MPI (mpi4py)` · `Slurm` · `multiprocessing` · `pandas` · `matplotlib`
 
 ## References
 - Silver et al., *Mastering the game of Go without human knowledge* (AlphaGo Zero), Nature 2017 — self-play lineage.
