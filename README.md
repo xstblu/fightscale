@@ -141,7 +141,7 @@ src/scaling     strong/weak scaling benchmark
 scripts/        retro_selfplay / retro_scaling / retro_record_gif (SF II),
                 mpi_scaling + discovery_scaling.slurm (MPI on Discovery),
                 run_demo / run_scaling (mock), diambra_smoke
-docs/           proposal, 1-min presentation outline, DIAMBRA setup, overview figure
+docs/           proposal, DIAMBRA setup, overview figure
 ```
 
 ## What's built

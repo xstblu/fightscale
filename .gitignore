@@ -1,8 +1,6 @@
 # data & outputs
 data/
 *.parquet
-*.delta
-_delta_log/
 *.log
 roms/
 *.zip
