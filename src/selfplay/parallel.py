@@ -1,5 +1,5 @@
 """
-Parallel self-play with multiprocessing — the LOCAL placeholder for MPI+OpenMP.
+Parallel self-play with multiprocessing — the LOCAL placeholder for MPI.
 Each worker plays a shard of the matches and writes its own log file.
 Same idea as launching N MPI ranks, each running many DIAMBRA instances.
 """

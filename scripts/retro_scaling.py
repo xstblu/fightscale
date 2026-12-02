@@ -1,4 +1,4 @@
-"""Strong & weak scaling of parallel self-play on real Street Fighter II.
+"""Strong & weak scaling of parallel self-play on Street Fighter II.
 
 stable-retro runs one emulator per process, so the process is the unit of
 parallelism. Each worker opens its own emulator and plays a batch of matches;

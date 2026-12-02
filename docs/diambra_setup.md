@@ -1,6 +1,6 @@
 # DIAMBRA Street Fighter III — setup on your Mac (M1)
 
-> One-time setup so real SF3.3 plugs into the pipeline. ~30–60 min.
+> One-time setup so SF3.3 plugs into the pipeline. ~30–60 min.
 
 ## 1. Docker Desktop
 Install and **launch** Docker Desktop (DIAMBRA runs the game in a container).
@@ -35,6 +35,6 @@ In `src/selfplay/factories.py`, change `make_mock_env` to build `DiambraEnv()`
 parallel self-play, aggregation, scaling — runs unchanged.
 
 > DIAMBRA instances are heavier than the mock, so the real scaling study comes
-> from running MANY instances in parallel (MPI+OpenMP on Discovery), aggregating
+> from running MANY instances in parallel (MPI on Discovery), aggregating
 > the logs; the per-instance ~164 FPS (sfiii3n) is fine because throughput scales
 > with the number of instances.

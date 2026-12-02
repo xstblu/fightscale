@@ -2,7 +2,7 @@
 Scaling study of parallel self-play — the project's core measurement.
 Strong scaling: fixed total work, vary workers -> speedup & efficiency.
 Weak scaling:   fixed work-per-worker, grow total with workers -> efficiency.
-This is the LOCAL mock-engine version; the same harness drives the MPI+OpenMP
+This is the LOCAL mock-engine version; the same harness drives the MPI
 + DIAMBRA version on the cluster.
 """
 from __future__ import annotations

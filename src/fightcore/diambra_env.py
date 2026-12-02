@@ -4,7 +4,7 @@ DIAMBRA Street Fighter III: 3rd Strike adapter.
 Wraps DIAMBRA Arena's 2-player (multi-agent) environment into the SAME
 TwoPlayerEnv interface (reset / step(a0,a1) / n_actions) that the mock FightEnv
 exposes — so the entire self-play / parallel / pipeline / scaling stack runs on
-real Street Fighter III with ZERO changes downstream. You only swap the factory.
+Street Fighter III with ZERO changes downstream. You only swap the factory.
 
 !!! RUN THIS ON YOUR MAC — not in a cloud container. It needs:
       - Docker Desktop running

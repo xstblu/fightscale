@@ -8,14 +8,14 @@ Self-play training (the AlphaZero lineage) is fundamentally a parallel-computing
 play enormous numbers of matches, and the resulting trajectories must be aggregated and analyzed. A
 fighting game is an imperfect-information game with mixed-strategy ("yomi") dynamics — there is no single
 dominant action, so self-play must discover strategic, randomized play rather than a deterministic
-solution. **Goal:** quantify how parallel self-play scales on a real commercial fighting game, and
+solution. **Goal:** quantify how parallel self-play scales on a commercial fighting game, and
 identify the bottlenecks (startup, load imbalance, hardware heterogeneity) that cap that scaling.
 
 ## 2. Specific Objectives
-1. Run parallel self-play on a real fighting game — **Street Fighter II: Special Champion Edition** via stable-retro — with many concurrent emulator instances (one per process), behind a small env interface that also admits a mock engine and a DIAMBRA backend.
+1. Run parallel self-play on a fighting game — **Street Fighter II: Special Champion Edition** via stable-retro — with many concurrent emulator instances (one per process), behind a small env interface that also admits a mock engine and a DIAMBRA backend.
 2. Reduce the match logs to statistics, win rates, and an opening book with local pandas aggregation.
 3. Conduct **strong- and weak-scaling studies** of parallel match generation; analyze load imbalance and heterogeneous-core effects.
-4. Scale out to **MPI + OpenMP across nodes** on a multi-node HPC cluster (Discovery).
+4. Scale out to **MPI across nodes** on a multi-node HPC cluster (Discovery).
 
 ## 3. Previous Work
 Self-play training (AlphaZero and successors) and parallel Monte Carlo Tree Search are well established;
@@ -25,7 +25,7 @@ competitive self-play on stable-retro fighting games.
 
 ## 4. Techniques
 - stable-retro (Gymnasium) driving Street Fighter II; one emulator per process for data-parallel self-play.
-- `multiprocessing` now → **MPI + OpenMP** orchestration on Discovery (Slurm).
+- `multiprocessing` now → **MPI** orchestration on Discovery (Slurm).
 - Local pandas aggregation of logs into match statistics and an opening book.
 - Strong/weak scaling methodology (as in Assignments 4–6).
 

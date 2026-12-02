@@ -1,4 +1,4 @@
-"""Self-play on real Street Fighter II (stable-retro), logging to JSONL.
+"""Self-play on Street Fighter II (stable-retro), logging to JSONL.
 
 Plays N matches with a random discrete policy and records a per-match summary
 (frames, reward, both players' health, winner, action distribution) — the same

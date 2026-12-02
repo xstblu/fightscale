@@ -89,6 +89,12 @@ homogeneous nodes → scaling that doesn't flatten out.** Reproduce: `sbatch scr
 stable-retro runs **one emulator per process**, so match generation parallelizes across processes — the
 same model the MPI version uses across ranks. Logs are then reduced to stats, win rates, and an opening book.
 
+**Why MPI and not hybrid MPI + OpenMP?** The workload is a large number of *independent* matches, so the
+natural unit of parallelism is the **process** (one rank per core), not a shared-memory thread team — and
+Python's GIL rules out true OpenMP-style threading for the Python self-play logic anyway. MPI (one rank per
+core, across nodes) is the right model here; OpenMP would fit a C-level numeric kernel, which this workload
+doesn't have.
+
 ## Planned experiments
 | Experiment | What it shows |
 |---|---|
@@ -96,7 +102,7 @@ same model the MPI version uses across ranks. Logs are then reduced to stats, wi
 | Weak scaling — fixed matches *per* worker | whether throughput stays flat as work and workers grow together |
 | Load imbalance — performance vs efficiency cores | why speedup saturates at 8 on heterogeneous Apple Silicon |
 | Local `multiprocessing` vs **MPI** on Discovery | laptop (heterogeneous cores) vs homogeneous cluster — **done: 17.8× on 32 ranks, 2 nodes** |
-| Backend swap — mock vs **Street Fighter II** vs DIAMBRA | that the self-play / aggregation / scaling stack is env-agnostic |
+| Backend swap — mock, **Street Fighter II**, DIAMBRA | the same self-play / aggregation / scaling code runs on all three (env-agnostic) |
 
 ## Quick start
 **Street Fighter II** (needs a Genesis *Street Fighter II: Special Champion Edition* ROM you own):
